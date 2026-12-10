@@ -53,7 +53,7 @@ PAGES = [
     ("deploy.html", "Deploy", "site", "Deploy on DevHub", "From a repository to a live address, then to your own domain.", "Deploy"),
     ("checklist.html", "Checklist", "check", "Checklist and fixes", "Check a repo in one command, and what each failure means.", "Verify"),
 ]
-NAV = [("index.html", "Home", "index")] + [(f, l, r) for f, l, r, _, _ in guide.GPAGES] + [("developers.html", "For developers", "site")]
+NAV = [("index.html", "Home", "index")] + [(f, l, r) for f, l, r, _, _ in guide.GPAGES] + [("developers.html", "The format", "site")]
 DEVFILES = {p[0] for p in PAGES} | {"developers.html"}
 ICON = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0d1117"/>'
         '<path d="M6 9h8l2 3h10v11H6z" fill="none" stroke="#56d364" stroke-width="2"/>'
@@ -89,7 +89,7 @@ def shell(file, title, desc, zone, body, hero=None, kicker="", lead="", h1=None)
 
 def pager(file):
     i = [p[0] for p in PAGES].index(file)
-    prev = ("developers.html", "For developers") if i == 0 else (PAGES[i - 1][0], PAGES[i - 1][3])
+    prev = ("developers.html", "The format") if i == 0 else (PAGES[i - 1][0], PAGES[i - 1][3])
     nxt = PAGES[i + 1] if i < len(PAGES) - 1 else None
     n = '<a href="%s">%s →</a>' % (nxt[0], nxt[3]) if nxt else ""
     return '<div class="pager"><a href="%s">← %s</a>%s</div>' % (prev[0], prev[1], n)
@@ -326,6 +326,13 @@ HOME = '<div class="cols"><article>' + "".join([
     "<h2>Start in four commands</h2>",
     code('git clone https://github.com/autheo-os/devhub-format.git\ncp -r devhub-format/template my-app\npython devhub-format/tools/check_format.py my-app\ncd my-app && git init && git add -A && git commit -m "First commit"'),
     '<p>Then connect the repository on <a href="https://dev.autheo.com">DevHub</a>. The <a href="checklist.html">checklist</a> covers what to verify first and what each failure means.</p>',
+    '<h2 id="agents">For AI agents: the MCP template</h2>',
+    "<p>The Autheo MCP server includes two read-only tools so an agent can start and verify a compatible project without guessing:</p>",
+    table(["Tool", "What it does"], [
+        ["<code>autheo_devhub_format_template</code>", "Takes a project name (and optionally the site folder) and returns every file of a compatible project as <code>{path: text}</code>. The agent writes them."],
+        ["<code>autheo_devhub_format_check</code>", "Takes <code>{path: text}</code> for a repository and reports each rule as ok, warn or fail, with the fix."],
+    ]),
+    "<p>Typical agent flow: template, write the files, replace the site, check, push, then deploy with <code>autheo_devhub_deploy_git</code> (an opt-in write tool) or from DevHub. The app appears at <code>https://&lt;project&gt;.couchflare.app</code>.</p>",
     "<h2>Why static</h2>",
     "<ul><li><b>Nothing to break on the host.</b> No install or build means no toolchain on the host to drift, and no package install to fail.</li><li><b>One repo, three hosts.</b> The same files deploy on DevHub, Shadw and Vercel.</li><li><b>Easy to check.</b> Every project has the same shape, so one script can verify them all.</li></ul>",
     '<p>The model repository is <a href="https://github.com/autheo-os/autheo-dev-docs">autheo-dev-docs</a>.</p>',

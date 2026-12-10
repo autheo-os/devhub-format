@@ -4,7 +4,7 @@ The static format DevHub deploys as is, and the same format Shadw and Vercel ser
 
 A project is a plain static site: a root `vercel.json` (no framework, no install or build, `outputDirectory` set to the site folder), a second `vercel.json` inside that folder (`outputDirectory: "."`), a `fluid.json` (`project`, `static_dir`, one static route), a root `index.html` that redirects to the site folder, and a committed output folder. Generators live in `_src/` (or `web/`) and are never deployed.
 
-The home page is written for non-technical readers; the format reference lives under `developers.html`.
+The home page is written for non-technical readers; the format reference (with the MCP template tools) is `developers.html`.
 
 The model repository is [autheo-os/autheo-dev-docs](https://github.com/autheo-os/autheo-dev-docs).
 

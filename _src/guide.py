@@ -27,7 +27,7 @@ HOME_HERO = (
     '<div class="kicker" style="color:var(--hsite)">Autheo DevHub guide</div>'
     '<h1 id="h">Put your website on the internet. No expert needed.</h1>'
     '<p class="sub">DevHub turns your website files into a live web address in about a minute. Here is how, in three steps.</p>'
-    '<p class="cta">' + btn("start.html", "Start now") + btn("words.html", "What do the words mean?", False) + '</p>'
+    '<p class="cta">' + btn("start.html", "Start now") + btn("developers.html", "The DevHub format", False) + '</p>'
     '</div></section>')
 
 HOME = "<article>" + "".join([
@@ -47,8 +47,13 @@ HOME = "<article>" + "".join([
     '<div class="tile" style="--c:var(--vercel)"><b>Your own name</b><p>Use <code>www.yourname.com</code> instead. <a href="address.html">Your address</a>.</p></div>'
     '<div class="tile" style="--c:var(--src)"><b>Made a mistake?</b><p>Put an earlier version back. <a href="update.html">Change and undo</a>.</p></div>'
     '<div class="tile" style="--c:var(--fluid)"><b>Stuck?</b><p>Common problems and fixes. <a href="help.html">Help</a>.</p></div></div>',
-    '<h2>Are you a developer?</h2>',
-    '<p>The exact file format DevHub deploys, a checker and a starter template are in <a href="developers.html">For developers</a>.</p>',
+    '<h2>The DevHub format</h2>',
+    '<p>Every DevHub site follows one small format: two <code>vercel.json</code> files, a <code>fluid.json</code>, and a folder of ready pages. Use it by hand, with the checker, or let an AI agent set it up.</p>',
+    '<div class="tiles">'
+    '<div class="tile" style="--c:var(--vercel)"><b>The format</b><p>Every file and key explained. <a href="developers.html">Read the format</a>.</p></div>'
+    '<div class="tile" style="--c:var(--site)"><b>Starter template</b><p>Copy it and deploy. <a href="https://github.com/autheo-os/devhub-format/tree/main/template">Get the template</a>.</p></div>'
+    '<div class="tile" style="--c:var(--src)"><b>Checker</b><p>Check any repo in one command. <a href="checklist.html">Checklist</a>.</p></div>'
+    '<div class="tile" style="--c:var(--fluid)"><b>For AI agents</b><p>The Autheo MCP server has <code>autheo_devhub_format_template</code> and <code>autheo_devhub_format_check</code>. <a href="developers.html#agents">Details</a>.</p></div></div>',
 ]) + "</article>"
 
 BODY = {}
