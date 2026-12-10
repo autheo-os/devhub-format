@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import palette, check_format
+import guide
 
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 SITE = os.path.join(ROOT, "site")
@@ -52,7 +53,8 @@ PAGES = [
     ("deploy.html", "Deploy", "site", "Deploy on DevHub", "From a repository to a live address, then to your own domain.", "Deploy"),
     ("checklist.html", "Checklist", "check", "Checklist and fixes", "Check a repo in one command, and what each failure means.", "Verify"),
 ]
-NAV = [("index.html", "Home", "index")] + [(f, l, r) for f, l, r, _, _, _ in PAGES]
+NAV = [("index.html", "Home", "index")] + [(f, l, r) for f, l, r, _, _ in guide.GPAGES] + [("developers.html", "For developers", "site")]
+DEVFILES = {p[0] for p in PAGES} | {"developers.html"}
 ICON = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0d1117"/>'
         '<path d="M6 9h8l2 3h10v11H6z" fill="none" stroke="#56d364" stroke-width="2"/>'
         '<path d="M11 18l3 3 7-7" fill="none" stroke="#e3b341" stroke-width="2.4"/></svg>')
@@ -62,7 +64,7 @@ def shell(file, title, desc, zone, body, hero=None, kicker="", lead="", h1=None)
     url = BASE + "/" + ("" if file == "index.html" else file)
     links = []
     for f, l, r in NAV:
-        cur = ' aria-current="page"' if f == file else ""
+        cur = ' aria-current="page"' if (f == file or (f == "developers.html" and file in DEVFILES)) else ""
         c = "index" if r in ("index", "check") else r
         links.append('<a href="%s" style="--c:var(--h%s)"%s>%s</a>' % (f, c, cur, l))
     head = (
@@ -81,13 +83,13 @@ def shell(file, title, desc, zone, body, hero=None, kicker="", lead="", h1=None)
     top = hero or ('<div class="band"><div class="in"><div class="kicker">%s</div><h1>%s</h1><p class="lead">%s</p></div></div>'
                    % (E(kicker), E(h1 or title), E(lead)))
     foot = ('<footer class="foot"><div class="bar">devhub-format: the static format DevHub, Shadw and Vercel deploy as is · '
-            '<a href="%s">source on GitHub</a> · status as of 7 December 2026</div></footer></body></html>') % REPO
+            '<a href="%s">source on GitHub</a> · status as of 10 December 2026</div></footer></body></html>') % REPO
     return head + top + '<main id="main">%s</main>' % body + foot
 
 
 def pager(file):
     i = [p[0] for p in PAGES].index(file)
-    prev = ("index.html", "Home") if i == 0 else (PAGES[i - 1][0], PAGES[i - 1][3])
+    prev = ("developers.html", "For developers") if i == 0 else (PAGES[i - 1][0], PAGES[i - 1][3])
     nxt = PAGES[i + 1] if i < len(PAGES) - 1 else None
     n = '<a href="%s">%s →</a>' % (nxt[0], nxt[3]) if nxt else ""
     return '<div class="pager"><a href="%s">← %s</a>%s</div>' % (prev[0], prev[1], n)
@@ -234,7 +236,7 @@ export default {
 ]) + "</article>"
 
 BODY["deploy.html"] = "<article>" + "".join([
-    '<p><span class="tag">Status as of 7 December 2026</span> DevHub is live at <a href="https://dev.autheo.com">dev.autheo.com</a>, also reachable at <a href="https://couchflare.com">couchflare.com</a>. The steps follow the Autheo developer docs; the deploy API is as documented there.</p>',
+    '<p><span class="tag">Status as of 10 December 2026</span> DevHub is live at <a href="https://dev.autheo.com">dev.autheo.com</a>, also reachable at <a href="https://couchflare.com">couchflare.com</a>. The steps follow the Autheo developer docs; the deploy API is as documented there.</p>',
     "<h2>Deploy</h2>",
     steps([
         "<b>Check the repo.</b> Run <code>python tools/check_format.py</code> from a clone of this repository, pointing it at your project, and it passes: and the repository builds from a clean checkout.",
@@ -246,7 +248,7 @@ BODY["deploy.html"] = "<article>" + "".join([
     "<h2>Three ways in</h2>",
     table(["Way", "How", "Use it for"], [
         ["Dashboard", 'Connect a repository at <a href="https://dev.autheo.com">dev.autheo.com</a>', "The first deploy, settings, domains, usage"],
-        ["API", "<code>POST /v1/git/deploy</code> on <code>api.autheo.dev</code>, with an API key", "Scripts and CI"],
+        ["API", "<code>POST /v1/git/deploy</code> on <code>https://dev.autheo.com/cloud</code>, with an API key", "Scripts and CI"],
         ["MCP server", "An agent calls <code>check_project_name</code> and <code>deploy_git</code> through the Autheo MCP", "Letting an AI agent deploy for you; writes are opt-in"],
     ]),
     "<h2>Where it appears</h2>",
@@ -340,14 +342,18 @@ for f in os.listdir(SITE):
     if f.endswith((".html", ".css", ".xml", ".txt")):
         os.remove(os.path.join(SITE, f))
 write("styles.css", css)
-write("index.html", shell("index.html", "devhub-format: the DevHub deploy format",
+write("developers.html", shell("developers.html", "For developers · devhub-format",
       "How a repository is laid out, configured, built and deployed as a static site on DevHub, Shadw and Vercel.", "home", HOME, hero=HERO))
+write("index.html", shell("index.html", "Put your website online with DevHub: a guide for everyone",
+      "A plain-language guide to putting a website on the internet with Autheo DevHub: sign in, paste your link, press Deploy.", "home", guide.HOME, hero=guide.HOME_HERO))
+for f, l, r_, t, lead in guide.GPAGES:
+    write(f, shell(f, "%s · DevHub guide" % t, lead, r_, guide.BODY[f], kicker=l, lead=lead, h1=t))
 for f, l, r, t, lead, kick in PAGES:
     write(f, shell(f, "%s · devhub-format" % t, lead, r, BODY[f], kicker=kick, lead=lead, h1=t))
 write("404.html", shell("404.html", "Page not found · devhub-format", "Page not found", "home",
       '<article><h2>Page not found</h2><p>That page does not exist. <a href="index.html">Back to the start</a>.</p></article>'))
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-      + "".join("<url><loc>%s/%s</loc></url>\n" % (BASE, u) for u in [""] + [p[0] for p in PAGES]) + "</urlset>\n")
+      + "".join("<url><loc>%s/%s</loc></url>\n" % (BASE, u) for u in ["", "developers.html"] + [g[0] for g in guide.GPAGES] + [p[0] for p in PAGES]) + "</urlset>\n")
 write("robots.txt", "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % BASE)
 
 fails = [m for s, n, m in check_format.check(ROOT) if s == "FAIL"]
