@@ -50,7 +50,7 @@ HOME = "<article>" + "".join([
     '<h2>The DevHub format</h2>',
     '<p>Every DevHub site follows one small format: two <code>vercel.json</code> files, a <code>fluid.json</code>, and a folder of ready pages. Use it by hand, with the checker, or let an AI agent set it up.</p>',
     '<div class="tiles">'
-    '<div class="tile" style="--c:var(--vercel)"><b>The format</b><p>Every file and key explained. <a href="developers.html">Read the format</a>.</p></div>'
+    '<div class="tile" style="--c:var(--vercel)"><b>The format</b><p>Four files, nothing else. <a href="files.html">Copy them</a> or <a href="developers.html">read the format</a>.</p></div>'
     '<div class="tile" style="--c:var(--site)"><b>Starter template</b><p>Copy it and deploy. <a href="https://github.com/autheo-os/devhub-format/tree/main/template">Get the template</a>.</p></div>'
     '<div class="tile" style="--c:var(--src)"><b>Checker</b><p>Check any repo in one command. <a href="checklist.html">Checklist</a>.</p></div>'
     '<div class="tile" style="--c:var(--fluid)"><b>For AI agents</b><p>The Autheo MCP server has <code>autheo_devhub_format_template</code> and <code>autheo_devhub_format_check</code>. <a href="developers.html#agents">Details</a>.</p></div></div>',

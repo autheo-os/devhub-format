@@ -46,8 +46,9 @@ def steps(items):
 
 
 PAGES = [
+    ("files.html", "Copy the files", "site", "Copy the files", "Every file of a working project, ready to copy. Four files plus your site.", "Start"),
     ("layout.html", "Layout", "index", "The layout", "What goes in the repository, and why the root stays plain static.", "Layout"),
-    ("vercel-json.html", "vercel.json", "vercel", "vercel.json", "Six keys at the root, one key inside the site folder.", "Configure"),
+    ("vercel-json.html", "vercel.json", "vercel", "vercel.json", "One file, six keys. Nothing else is needed.", "Configure"),
     ("fluid-json.html", "fluid.json", "fluid", "fluid.json", "Three fields and one route. The host reads it strictly.", "Configure"),
     ("build.html", "Build", "src", "The build process", "Build on your machine, commit the output, run nothing on the host.", "Build"),
     ("deploy.html", "Deploy", "site", "Deploy on DevHub", "From a repository to a live address, then to your own domain.", "Deploy"),
@@ -112,25 +113,39 @@ FLUID = """{
 Q = "&quot;"
 BODY = {}
 
+BODY["files.html"] = "<article>" + "".join([
+    "<p>This is a complete, working project. Create these files exactly, put your own pages in <code>site/</code>, and it deploys. Names are for a project called <code>my-app</code>; change <code>my-app</code> in <code>fluid.json</code> to yours.</p>",
+    "<h2>1. vercel.json</h2>", code(ROOT_V),
+    "<h2>2. fluid.json</h2>", code(FLUID),
+    "<h2>3. index.html</h2>", code('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>my-app</title><link rel="icon" href="site/favicon.svg" type="image/svg+xml"><meta http-equiv="refresh" content="0; url=site/"></head><body><a href="site/">my-app</a></body></html>'),
+    "<h2>4. site/index.html</h2>", "<p>Your real site. At minimum:</p>",
+    code('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>my-app</title><link rel="icon" href="favicon.svg" type="image/svg+xml"></head><body><h1>Hello</h1></body></html>'),
+    "<p>Put every page, picture and style your site needs in <code>site/</code>, linked with short paths like <code>about.html</code> or <code>styles.css</code>.</p>",
+    callout("Rules that prevent every common failure", "<ul><li>The folder named in <code>vercel.json</code> and <code>fluid.json</code> must be the same, and must exist.</li><li>Do not put <code>package.json</code>, <code>next.config.js</code> or <code>vite.config.js</code> in the top folder.</li><li>Use short links (<code>about.html</code>), never ones starting with <code>/</code>.</li></ul>"),
+    "<h2>Then check and deploy</h2>",
+    steps(["Run the checker: <code>python tools/check_format.py .</code> It says OK or tells you exactly what to fix. Or ask an AI agent with the Autheo MCP to run <code>autheo_devhub_format_check</code>.",
+           "Push the folder to GitHub.", "On <a href=\"https://dev.autheo.com\">dev.autheo.com</a> choose New project, paste the GitHub link, press Deploy.",
+           "Open <code>my-app.couchflare.app</code>."]),
+    pager("files.html"),
+]) + "</article>"
+
 BODY["layout.html"] = "<article>" + "".join([
     "<h2>The shape</h2>",
     "<p>A DevHub project is a plain static site. The repository root holds only the static format; the folder that gets served is committed, already built.</p>",
     code("""my-app/
 ├─ index.html        redirects to site/ for hosts that start at the root
-├─ vercel.json       six keys, outputDirectory "site"
+├─ vercel.json       the one config file: six keys, outputDirectory "site"
 ├─ fluid.json        project, static_dir, one static route
 ├─ .vercelignore     source folders kept out of the deploy, anchored with /
 ├─ _src/             generator and content (never deployed)
 └─ site/             the built site, served as is
    ├─ index.html
-   ├─ vercel.json    outputDirectory "."
    ├─ favicon.svg
    └─ ...pages, css, images"""),
     '<p>The reference implementation is <a href="https://github.com/autheo-os/autheo-dev-docs">autheo-dev-docs</a>: the same layout with <code>dist/</code> as the served folder, and <code>web/</code>, <code>scripts/</code> and <code>tests/</code> as source.</p>',
     "<h2>Why each file exists</h2>",
     table(["File", "Why", "Without it"], [
         ["<code>vercel.json</code> at the root", "Tells the host to serve one folder and build nothing.", "The host guesses a framework and tries to build."],
-        ["<code>vercel.json</code> in the site folder", "Makes the same deploy work when the Root Directory is set to the site folder.", "The deploy fails or serves the wrong folder under that setting."],
         ["<code>fluid.json</code>", "The project file DevHub reads: name, served folder, one static route.", "The project is not recognised as a static site."],
         ["<code>index.html</code> at the root", "Redirects to the site folder for hosts that open the repo root.", "A directory listing or a 404 on those hosts."],
         ["<code>.vercelignore</code>", "Keeps source, tests and data out of the deploy.", "Everything in the repo is uploaded."],
@@ -158,9 +173,9 @@ BODY["vercel-json.html"] = "<article>" + "".join([
         ["<code>cleanUrls</code>", "<code>true</code>", "<code>/about</code> serves <code>about.html</code>, and <code>/about.html</code> redirects to <code>/about</code>."],
         ["<code>fluid</code>", "<code>true</code>", "On Vercel, opts the project into Fluid compute for any function you add later. It has no visible effect on static pages."],
     ]),
-    "<h2>The inner file</h2>",
-    "<p>A second <code>vercel.json</code> sits inside the site folder and points at itself:</p>", code(INNER_V),
-    "<p>If someone sets the host's Root Directory to the site folder, only this file is visible, and it still says to serve that folder. With a blank Root Directory the root file applies. Both work, so the deploy survives a settings change.</p>",
+    "<h2>You only need this one file</h2>",
+    "<p>DevHub reads the root <code>vercel.json</code> and <code>fluid.json</code>. You do not need a <code>vercel.json</code> inside the site folder.</p>",
+    callout("Only if you also host on Vercel", "<p>If you set Vercel's <b>Root Directory</b> to the site folder, Vercel can only see that folder. Then, and only then, add a second <code>vercel.json</code> inside it with the same six keys and <code>\"outputDirectory\": \".\"</code>. If you keep one, the checker makes sure it says <code>\".\"</code>.</p>"),
     "<h2>Optional additions</h2>",
     "<p>Add these only when needed. Each is a plain key next to the six.</p>",
     code("""{
@@ -275,7 +290,7 @@ BODY["checklist.html"] = "<article>" + "".join([
     table(["Rule", "Fails when"], [
         ["root <code>vercel.json</code>", "a key is missing or wrong, the folder is the root itself, or a legacy key or catch-all rewrite is present"],
         ["site folder", "the folder or its <code>index.html</code> is missing"],
-        ["inner <code>vercel.json</code>", "missing, or <code>outputDirectory</code> is not <code>.</code>"],
+        ["optional <code>site/vercel.json</code>", "present but <code>outputDirectory</code> is not <code>.</code> (delete it, you do not need it)"],
         ["<code>fluid.json</code>", "missing, <code>static_dir</code> differs, the route is not the one static route, or there are unknown fields"],
         ["root <code>index.html</code>", "missing, or the redirect does not point at the site folder"],
         [".vercelignore", "an entry is not anchored with <code>/</code>"],
@@ -290,7 +305,7 @@ BODY["checklist.html"] = "<article>" + "".join([
         ["Blank page, styles missing", "Root-absolute asset paths under a sub-path", "Use relative paths such as <code>styles.css</code>"],
         ["<code>missing field `pattern`</code>", "<code>fluid.json</code> uses Vercel-style <code>src</code> and <code>dest</code> routes", "Use <code>%s</code>" % ROUTE_OK],
         ["Old content after a push", "The site folder was not rebuilt or not committed", "Run the generator and commit the output with the source"],
-        ["Works with a blank Root Directory, fails with the site folder", "Inner <code>vercel.json</code> missing or wrong", "Add one with <code>outputDirectory: %s.%s</code>" % (Q, Q)],
+        ["Fails on Vercel only, with Root Directory set to the site folder", "Vercel cannot see the root <code>vercel.json</code>", "Add <code>site/vercel.json</code> with the same six keys and <code>outputDirectory: %s.%s</code>" % (Q, Q)],
         ["A folder inside the site vanishes", "An unanchored <code>.vercelignore</code> entry matched it", "Write <code>/_src/</code>, not <code>_src/</code>"],
         ["Custom domain does not resolve", "DNS not changed yet, or still propagating", "Follow the DNS check; the <code>couchflare.app</code> address works meanwhile"],
     ]),
@@ -311,16 +326,22 @@ HERO = ('<section class="hero" aria-labelledby="h"><div class="in"><div class="k
         '<p class="sub">Five parts, the same in every project. DevHub is the Autheo deploy platform; Shadw and Vercel serve the same files. Pick a part to see how it works.</p>'
         '<div class="tree" role="group" aria-label="The repository layout"><div class="hd">my-app/</div>'
         + row("index", "index.html", "Redirects to site/ for hosts that start at the root", "layout.html")
-        + row("vercel", "vercel.json", "Six keys: no framework, no build, serve site/", "vercel-json.html")
+        + row("vercel", "vercel.json", "The one config file: no framework, no build, serve site/", "vercel-json.html")
         + row("fluid", "fluid.json", "project, static_dir and one static route", "fluid-json.html")
         + row("src", "_src/", "Generators stay here; the output is committed", "build.html")
         + row("site", "site/", "What DevHub serves, as is", "layout.html#served")
         + "</div></div></section>")
 HOME = '<div class="cols"><article>' + "".join([
+    "<h2>Deploy properly in five steps</h2>",
+    steps(["<b>Copy the files.</b> <a href=\"files.html\">Four files plus your site</a>, or the <a href=\"https://github.com/autheo-os/devhub-format/tree/main/template\">template</a>, or the MCP tool <code>autheo_devhub_format_template</code>.",
+           "<b>Put your pages in <code>site/</code>.</b> Short links only.",
+           "<b>Check.</b> <code>python tools/check_format.py .</code> or <code>autheo_devhub_format_check</code>. Fix every <code>FAIL</code>.",
+           "<b>Push to GitHub.</b>",
+           "<b>Deploy.</b> Paste the link at <a href=\"https://dev.autheo.com\">dev.autheo.com</a> and press Deploy. Your site is at <code>name.couchflare.app</code>."]),
     "<h2>What this is</h2>",
-    "<p>DevHub deploys a repository as a static site with no build on the host. Across our static sites the same small format has held: a root <code>vercel.json</code>, a second one in the site folder, a <code>fluid.json</code>, a redirect, and a committed output folder. This site documents that format, ships a checker and a starter, and shows how it deploys.</p>",
+    "<p>DevHub deploys a repository as a static site with no build on the host. Across our static sites the same small format has held: one root <code>vercel.json</code>, a <code>fluid.json</code>, a redirect, and a committed output folder. This site documents that format, ships a checker and a starter, and shows how it deploys.</p>",
     '<div class="tiles">'
-    '<div class="tile" style="--c:var(--vercel)"><b>Configure</b><p>Two <code>vercel.json</code> files and one <code>fluid.json</code>. <a href="vercel-json.html">See the keys</a>.</p></div>'
+    '<div class="tile" style="--c:var(--vercel)"><b>Configure</b><p>One <code>vercel.json</code> and one <code>fluid.json</code>. <a href="vercel-json.html">See the keys</a>.</p></div>'
     '<div class="tile" style="--c:var(--src)"><b>Build</b><p>Generate on your machine, check, commit. <a href="build.html">See the steps</a>.</p></div>'
     '<div class="tile" style="--c:var(--site)"><b>Deploy</b><p>Dashboard, API or MCP, then your own domain. <a href="deploy.html">See how</a>.</p></div></div>',
     "<h2>Start in four commands</h2>",
@@ -367,6 +388,7 @@ fails = [m for s, n, m in check_format.check(ROOT) if s == "FAIL"]
 pages = [f for f in os.listdir(SITE) if f.endswith(".html")]
 for p in pages:
     t = open(os.path.join(SITE, p), encoding="utf8").read()
+    t = re.sub(r"<pre>.*?</pre>", "", t, flags=re.S)
     if t.count("<h1") != 1 and p != "404.html":
         fails.append("%s: needs exactly one h1" % p)
     for h in re.findall(r'href="([^"#:]+?)(?:#[^"]*)?"', t):

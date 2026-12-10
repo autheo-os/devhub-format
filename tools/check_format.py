@@ -30,9 +30,10 @@ def check(root):
         if not os.path.isfile(os.path.join(root,site,"index.html")): bad("site folder","%s/index.html missing"%site)
         else: ok("site folder","%s/index.html present"%site)
         iv,err=load(os.path.join(root,site,"vercel.json"))
-        if err: bad("inner vercel.json","%s/vercel.json %s"%(site,err))
-        elif iv.get("outputDirectory")!=".": bad("inner vercel.json","outputDirectory must be \".\" (found %r)"%iv.get("outputDirectory"))
-        else: ok("inner vercel.json","outputDirectory \".\" so a Root Directory of %s also works"%site)
+        if err=="missing": ok("vercel.json","one file is enough; a second one inside %s/ is optional"%site)
+        elif err: bad("inner vercel.json","%s/vercel.json %s"%(site,err))
+        elif iv.get("outputDirectory")!=".": bad("inner vercel.json","if you keep %s/vercel.json its outputDirectory must be \".\" (found %r); or delete the file"%(site,iv.get("outputDirectory")))
+        else: ok("inner vercel.json","optional file present and correct")
     f,err=load(os.path.join(root,"fluid.json"))
     if err: bad("fluid.json",err)
     else:
